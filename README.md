@@ -107,7 +107,6 @@ The mod is compiled for Java 17. Gradle itself (Fabric Loom 1.18) has to run on 
 
 ## More documentation
 
-- [Project proposal](docs/RTMap-Proposal.en.docx): what exists, what is planned, how it works, and the questions we would like feedback on. The Chinese edition is [docs/RTMap-Proposal.docx](docs/RTMap-Proposal.docx).
 - [Network protocol](docs/network-protocol.en.md)
 
 ## Relation to other mods

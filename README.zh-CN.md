@@ -107,7 +107,6 @@
 
 ## 更多文档
 
-- [项目提案](docs/RTMap-Proposal.docx)：已有的功能、计划中的功能、实现方式，以及我们想征求意见的问题。英文版是 [docs/RTMap-Proposal.en.docx](docs/RTMap-Proposal.en.docx)。
 - [网络协议](docs/network-protocol.md)
 
 ## 与其他模组的关系
