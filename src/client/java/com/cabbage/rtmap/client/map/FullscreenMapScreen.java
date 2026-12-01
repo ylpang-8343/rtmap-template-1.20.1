@@ -10,6 +10,7 @@ import com.cabbage.rtmap.client.chunk.ChunkDataClient;
 import com.cabbage.rtmap.client.chunk.ChunkInfo;
 import com.cabbage.rtmap.client.config.ClientConfig;
 import com.cabbage.rtmap.client.map.layer.ChunkStateLayer;
+import com.cabbage.rtmap.client.map.layer.HoverChunkLayer;
 import com.cabbage.rtmap.client.map.layer.LayerView;
 import com.cabbage.rtmap.client.map.layer.MapLayer;
 import com.cabbage.rtmap.client.map.layer.MapLayers;
@@ -90,6 +91,8 @@ public final class FullscreenMapScreen extends Screen {
 	private final ContextMenu menu = new ContextMenu();
 	private final TimingPanel timingPanel = new TimingPanel();
 	private final LayerStrip layerStrip = new LayerStrip();
+	/** The chunk the right-click menu was opened on; it stays outlined while the menu is open. */
+	private int[] menuChunk;
 	private final List<int[]> separators = new ArrayList<>();
 	private int toolbarHeight = BUTTON + 2 * BAR_PADDING;
 	private IconButton clearButton;
@@ -287,7 +290,9 @@ public final class FullscreenMapScreen extends Screen {
 			return;
 		}
 
+		HoverChunkLayer.setHovered(outlinedChunk(mouseX, mouseY));
 		drawMap(context, world);
+		HoverChunkLayer.setHovered(null);
 		drawToolbar(context);
 		super.render(context, mouseX, mouseY, delta);
 		drawStatusLine(context, player, mouseX, mouseY);
@@ -325,6 +330,27 @@ public final class FullscreenMapScreen extends Screen {
 		}
 		int bottom = height - STATUS_HEIGHT - 6 - (MeasureTool.active() ? 74 : 0);
 		layerStrip.render(context, textRenderer, client.world, client.player, 4, toolbarHeight + 6, bottom, mouseX, mouseY);
+	}
+
+	/** The chunk to outline, as {x, z}: the one under the cursor, unless the cursor is not really on the map. */
+	private int[] outlinedChunk(int mouseX, int mouseY) {
+		if (menu.isOpen()) {
+			return menuChunk;
+		}
+		boolean dragging = pressOnMap && dragDistance >= 4;
+		if (dragging || overBar(mouseX, mouseY) || layerStrip.contains(mouseX, mouseY) || timingPanel.contains(mouseX, mouseY)) {
+			return null;
+		}
+		for (Element child : children()) {
+			if (child.isMouseOver(mouseX, mouseY)) {
+				return null;
+			}
+		}
+		return chunkAt(mouseX, mouseY);
+	}
+
+	private int[] chunkAt(double mouseX, double mouseY) {
+		return new int[] {MathHelper.floor(worldX(mouseX)) >> 4, MathHelper.floor(worldZ(mouseY)) >> 4};
 	}
 
 	private void drawToolbar(DrawContext context) {
@@ -730,6 +756,7 @@ public final class FullscreenMapScreen extends Screen {
 				client.setScreen(null);
 			}));
 		}
+		menuChunk = chunkAt(mouseX, mouseY);
 		menu.open(textRenderer, mouseX, mouseY, width, height, entries);
 	}
 

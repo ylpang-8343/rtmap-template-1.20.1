@@ -13,6 +13,7 @@ public final class MapLayers {
 		new ChunkStateLayer(),
 		new SlimeChunkLayer(),
 		new SpawnRangeLayer(),
+		new HoverChunkLayer(),
 		new PortalLayer(),
 		new WaypointLayer(),
 		new MeasureLayer(),

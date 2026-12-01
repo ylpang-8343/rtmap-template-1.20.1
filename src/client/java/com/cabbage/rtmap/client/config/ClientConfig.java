@@ -13,6 +13,7 @@ import java.util.Locale;
 import java.util.Map;
 
 import com.cabbage.rtmap.RTMap;
+import com.cabbage.rtmap.client.map.PlayerMarker;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -59,6 +60,9 @@ public final class ClientConfig {
 	private static boolean showCoordinates = true;
 	private static boolean spawnRangeAroundPlayer = false;
 	private static int timingSeconds = 10;
+	private static PlayerMarker.Style playerMarker = PlayerMarker.Style.SOLID;
+	private static PlayerMarker.Tint playerMarkerColor = PlayerMarker.Tint.AUTO;
+	private static boolean highlightHoveredChunk = true;
 	/** The layer the player chose for each dimension (see MapView); a dimension that is not listed shows its default layer. */
 	private static final Map<String, String> layerChoices = new HashMap<>();
 	/** Whether the map follows the player: the slice they are in underground, the surface above ground. */
@@ -199,6 +203,34 @@ public final class ClientConfig {
 		}
 	}
 
+	public static PlayerMarker.Style playerMarker() {
+		return playerMarker;
+	}
+
+	public static void setPlayerMarker(PlayerMarker.Style value) {
+		playerMarker = value;
+		dirty = true;
+	}
+
+	public static PlayerMarker.Tint playerMarkerColor() {
+		return playerMarkerColor;
+	}
+
+	public static void setPlayerMarkerColor(PlayerMarker.Tint value) {
+		playerMarkerColor = value;
+		dirty = true;
+	}
+
+	/** Whether the full-screen map outlines the chunk under the cursor. */
+	public static boolean highlightHoveredChunk() {
+		return highlightHoveredChunk;
+	}
+
+	public static void setHighlightHoveredChunk(boolean value) {
+		highlightHoveredChunk = value;
+		dirty = true;
+	}
+
 	public static int[] spawnRangeRadii() {
 		return spawnRangeRadii;
 	}
@@ -324,6 +356,9 @@ public final class ClientConfig {
 			showCoordinates = readBoolean(obj, "show_coordinates", showCoordinates);
 			spawnRangeAroundPlayer = readBoolean(obj, "spawn_range_around_player", spawnRangeAroundPlayer);
 			timingSeconds = nearestTimingSeconds(readInt(obj, "timing_seconds", timingSeconds));
+			playerMarker = readEnum(obj, "player_marker", playerMarker);
+			playerMarkerColor = readEnum(obj, "player_marker_color", playerMarkerColor);
+			highlightHoveredChunk = readBoolean(obj, "highlight_hovered_chunk", highlightHoveredChunk);
 			followLayer = readBoolean(obj, "follow_layer", followLayer);
 			layerChoices.clear();
 			// The first version of the roof switch saved a list of dimensions shown from above; keep honouring it.
@@ -386,6 +421,9 @@ public final class ClientConfig {
 		obj.addProperty("show_coordinates", showCoordinates);
 		obj.addProperty("spawn_range_around_player", spawnRangeAroundPlayer);
 		obj.addProperty("timing_seconds", timingSeconds);
+		obj.addProperty("player_marker", playerMarker.id());
+		obj.addProperty("player_marker_color", playerMarkerColor.id());
+		obj.addProperty("highlight_hovered_chunk", highlightHoveredChunk);
 		obj.addProperty("follow_layer", followLayer);
 		JsonObject choices = new JsonObject();
 		layerChoices.forEach(choices::addProperty);
@@ -425,6 +463,19 @@ public final class ClientConfig {
 		} catch (IOException e) {
 			dirty = true; // try again later
 			RTMap.LOGGER.warn("Could not write {}", path, e);
+		}
+	}
+
+	/** An enum saved as its lower case name; anything else falls back. */
+	private static <E extends Enum<E>> E readEnum(JsonObject obj, String key, E fallback) {
+		JsonElement element = obj.get(key);
+		if (element == null || !element.isJsonPrimitive()) {
+			return fallback;
+		}
+		try {
+			return Enum.valueOf(fallback.getDeclaringClass(), element.getAsString().toUpperCase(Locale.ROOT));
+		} catch (IllegalArgumentException e) {
+			return fallback;
 		}
 	}
 

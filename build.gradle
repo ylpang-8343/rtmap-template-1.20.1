@@ -82,6 +82,8 @@ jar {
 	from("LICENSE") {
 		rename { "${it}_$projectName"}
 	}
+	// The licences of the third-party icons have to travel with the jar.
+	from("THIRD_PARTY_NOTICES.md")
 }
 
 // configure the maven publication

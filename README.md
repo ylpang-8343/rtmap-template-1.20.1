@@ -12,6 +12,8 @@ A map mod for technical Minecraft players (people who build farms, machines and 
 - A full-screen map (press `M`) and a minimap. The map draws itself as you explore, with vanilla map colours, and is saved per world and per dimension, so worlds and servers never mix.
 - Zoom from very close down to 0.01x without the map turning to mush. Overview levels are built when tiles are saved, so zooming far out stays cheap.
 - Minimap: square, top right, north up by default; corner, size, rotation and coordinates can be changed.
+- The chunk under the cursor is outlined on the full-screen map, so you can see exactly where its edges are (can be switched off).
+- Four player markers to choose from (solid arrow, rounded arrow, outline arrow, or a dot with a heading cone), in a default colour or one of seven others.
 
 **Layers you can switch on the map**
 - Slime chunks, mob spawn ranges (24 and 128 blocks), nether portal link areas, waypoints, and the player.
@@ -112,6 +114,10 @@ The mod is compiled for Java 17. Gradle itself (Fabric Loom 1.18) has to run on 
 ## Relation to other mods
 
 RTMap takes ideas from Xaero's Minimap and World Map, JourneyMap and MiniHUD, and from public descriptions of how chunk loading and server load can be shown. It is not affiliated with any of them, and it contains none of their code, assets or file formats. Compatibility with other mods has not been tested yet.
+
+## Third-party assets
+
+Three of the player marker styles use icon shapes from Material Icons, Tabler Icons and Lucide. Their licences are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## License
 

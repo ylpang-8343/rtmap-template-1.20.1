@@ -114,6 +114,16 @@ public final class MapSettingsScreen extends Screen {
 			add(Category.LAYERS, key, w -> CyclingButtonWidget.onOffBuilder(MapLayers.isEnabled(layer))
 				.build(0, 0, w, HEIGHT, Text.translatable(key), (button, value) -> MapLayers.setEnabled(layer, value)));
 		}
+		add(Category.LAYERS, "option.rtmap.highlight_chunk", w -> CyclingButtonWidget.onOffBuilder(ClientConfig.highlightHoveredChunk())
+			.build(0, 0, w, HEIGHT, Text.translatable("option.rtmap.highlight_chunk"),
+				(button, value) -> ClientConfig.setHighlightHoveredChunk(value)));
+		add(Category.LAYERS, "option.rtmap.player_marker", w -> new PlayerMarkerButton(w, HEIGHT));
+		add(Category.LAYERS, "option.rtmap.player_marker_color", w -> CyclingButtonWidget.<PlayerMarker.Tint>builder(
+				tint -> Text.translatable("color.rtmap." + tint.id()))
+			.values(PlayerMarker.Tint.values())
+			.initially(ClientConfig.playerMarkerColor())
+			.build(0, 0, w, HEIGHT, Text.translatable("option.rtmap.player_marker_color"),
+				(button, value) -> ClientConfig.setPlayerMarkerColor(value)));
 		add(Category.LAYERS, "option.rtmap.follow_layer", w -> CyclingButtonWidget.onOffBuilder(ClientConfig.followLayer())
 			.build(0, 0, w, HEIGHT, Text.translatable("option.rtmap.follow_layer"), (button, value) -> MapViews.setFollow(value)));
 		add(Category.LAYERS, "option.rtmap.timing_seconds", w -> CyclingButtonWidget.<Integer>builder(seconds -> Text.literal(seconds + " s"))
